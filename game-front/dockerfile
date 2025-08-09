@@ -1,0 +1,21 @@
+# Use a single Node image to build and serve with vite preview
+FROM node:20-alpine
+
+WORKDIR /app
+
+# Install deps first for better caching
+COPY package*.json ./
+RUN npm ci
+
+# Copy the rest of the app
+COPY . .
+
+# Build using the docker mode so .env.docker is loaded
+RUN npm run build -- --mode docker
+
+# Expose the Vite preview port
+EXPOSE 5173
+
+# Serve the built files
+# --host 0.0.0.0 allows external access from your machine
+CMD ["npm", "run", "preview", "--", "--host", "0.0.0.0", "--port", "5173"]
